@@ -1,0 +1,53 @@
+
+create or alter procedure bronze.load_stores
+as
+begin
+	set xact_abort on
+	begin try
+		begin transaction
+
+			truncate table bronze.stores_csv;
+			bulk insert bronze.stores_csv
+			from "C:\Users\nisha\Documents\mancino_dwh_project\mancino-market-data-warehouse\data\source\stores.csv"
+			with (
+					 FORMAT = 'CSV',
+					FIRSTROW = 2,
+					FIELDTERMINATOR = ',',
+					ROWTERMINATOR = '0x0a',
+				TABLOCK);
+
+			commit transaction;
+	end try
+
+	begin catch
+		if @@trancount>0
+			rollback transaction;
+			throw;
+	end catch;
+end;
+
+GO
+
+create or alter procedure bronze.execute_load_stores
+as
+begin
+	begin try
+		exec bronze.load_stores
+	end try
+	begin catch
+		print '-------------------------------------------';
+		print 'refreshing/loading bronze.stores_csv failed due to:';
+		print error_message();
+		print '-------------------------------------------';
+		throw;
+	end catch;
+end;
+
+
+
+
+
+
+
+
+
