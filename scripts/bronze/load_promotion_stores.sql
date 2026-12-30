@@ -1,0 +1,44 @@
+create or alter procedure bronze.load_promotion_stores
+as
+begin
+	set xact_abort on
+	begin try
+		begin transaction
+
+			truncate table bronze.promotion_stores_csv;
+			bulk insert bronze.promotion_stores_csv
+			from "C:\Users\nisha\Documents\My project\mancino-market-data-warehouse\data\source\promotion_stores.csv"
+			with (
+					 FORMAT = 'CSV',
+					FIRSTROW = 2,
+					FIELDTERMINATOR = ',',
+					ROWTERMINATOR = '0x0a',
+				TABLOCK);
+
+			commit transaction;
+	end try
+
+	begin catch
+		if @@trancount>0
+			rollback transaction;
+			throw;
+	end catch;
+end;
+
+GO
+
+create or alter procedure bronze.execute_load_promotion_stores
+as
+begin
+	begin try
+		exec bronze.load_promotion_stores
+	end try
+	begin catch
+		print '-------------------------------------------';
+		print 'refreshing/loading bronze.promotion_stores_csv failed due to:';
+		print error_message();
+		print '-------------------------------------------';
+		throw;
+	end catch;
+end;
+	
