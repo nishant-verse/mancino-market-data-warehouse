@@ -34,6 +34,8 @@ begin
 		exec bronze.load_promotion_items
 	end try
 	begin catch
+		IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
 		print '-------------------------------------------';
 		print 'refreshing/loading bronze.promotion_items_csv failed due to:';
 		print error_message();

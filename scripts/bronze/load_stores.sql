@@ -8,7 +8,7 @@ begin
 
 			truncate table bronze.stores_csv;
 			bulk insert bronze.stores_csv
-			from "C:\Users\nisha\Documents\mancino_dwh_project\mancino-market-data-warehouse\data\source\stores.csv"
+			from "C:\Users\nisha\Documents\My project\mancino-market-data-warehouse\data\source\stores.csv"
 			with (
 					 FORMAT = 'CSV',
 					FIRSTROW = 2,
@@ -35,6 +35,8 @@ begin
 		exec bronze.load_stores
 	end try
 	begin catch
+		IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
 		print '-------------------------------------------';
 		print 'refreshing/loading bronze.stores_csv failed due to:';
 		print error_message();

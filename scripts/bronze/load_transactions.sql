@@ -19,7 +19,7 @@ begin
 	end try
 
 	begin catch
-		if @@trancount>0
+		IF XACT_STATE() <> 0
 			rollback transaction;
 			throw;
 	end catch;
@@ -34,6 +34,8 @@ begin
 		exec bronze.load_transactions
 	end try
 	begin catch
+		IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
 		print '-------------------------------------------';
 		print 'refreshing/loading bronze.transactions_csv failed due to:';
 		print error_message();

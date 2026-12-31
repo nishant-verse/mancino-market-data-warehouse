@@ -34,6 +34,8 @@ begin
 		exec bronze.load_inventory_events
 	end try
 	begin catch
+		IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
 		print '-------------------------------------------';
 		print 'refreshing/loading bronze.inventory_events_csv failed due to:';
 		print error_message();

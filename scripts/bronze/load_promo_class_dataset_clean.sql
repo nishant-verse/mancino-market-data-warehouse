@@ -34,6 +34,8 @@ begin
 		exec bronze.load_promo_class_dataset_clean
 	end try
 	begin catch
+		IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
 		print '-------------------------------------------';
 		print 'refreshing/loading bronze.promo_class_dataset_clean_csv failed due to:';
 		print error_message();
